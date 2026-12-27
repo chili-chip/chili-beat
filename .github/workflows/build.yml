@@ -89,8 +89,11 @@ jobs:
       - name: Install tools
         run: |
           sudo apt-get update && sudo apt-get install -y ${{ matrix.apt-packages }} pipx
-          pipx install 32blit
-          pipx inject --force 32blit "bitstring<5"
+          # Only PyPI releases older than 7 days, as Dependabot waits (chili-platform #199).
+          python3 -m venv "$HOME/.local/32blit-venv"
+          "$HOME/.local/32blit-venv/bin/pip" install pip==26.3
+          "$HOME/.local/32blit-venv/bin/pip" install --uploaded-prior-to P7D 32blit "bitstring<5"
+          mkdir -p "$HOME/.local/bin" && ln -sf "$HOME/.local/32blit-venv/bin/32blit" "$HOME/.local/bin/32blit"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Build
         run: |
